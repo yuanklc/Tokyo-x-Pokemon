@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 她真的沒來過東京 · 聖誕 × 寶可夢之旅</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       日式手繪手帳 (JAPANESE ZAKKA & TRAVEL JOURNAL) 色彩與紙張質感變數
+       ========================================================================== */
+    :root {
+      --bg-washi: #F8F5EE;        /* 溫潤米白和紙底色 */
+      --bg-cream: #F1EBE0;        /* 暖米色次要底色 */
+      --card-paper: #FFFDF9;      /* 手帳內頁米白紙張 */
+      --ink-dark: #3E332A;        /* 深焙咖啡主文字 */
+      --ink-muted: #786A5E;       /* 亞麻暖灰次要文字 */
+      --earth-terracotta: #B86B4B;/* 焦糖磚紅（聖誕／重點標記） */
+      --earth-matcha: #687A56;    /* 抹茶綠（完成／交通動線） */
+      --earth-ochre: #C79A52;     /* 暖薑黃（寶可夢／亮點） */
+      --border-sketch: #D9CFC1;   /* 手繪鉛筆淺棕邊框 */
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      color: var(--ink-dark);
+      background-color: var(--bg-washi);
+      /* 細膩和紙點狀與纖維背景紋理 */
+      background-image:
+        radial-gradient(rgba(156, 138, 118, 0.14) 1px, transparent 0),
+        radial-gradient(rgba(184, 107, 75, 0.06) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', 'Noto Sans TC', serif;
+    }
+
+    /* ==========================================================================
+       手繪感卡片與不規則有機框線 (HAND-DRAWN SKETCH CARDS)
+       ========================================================================== */
+    .sketch-card {
+      position: relative;
+      background-color: var(--card-paper);
+      border: 1.5px solid var(--border-sketch);
+      border-radius: 18px 22px 19px 21px / 20px 18px 22px 19px;
+      box-shadow: 3px 4px 0px rgba(217, 207, 193, 0.65);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .sketch-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 5px 6px 0px rgba(196, 182, 164, 0.85);
+    }
+
+    /* 手帳和紙膠帶裝飾條 (Washi Tape Accent) */
+    .washi-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 88px;
+      height: 20px;
+      background-color: rgba(199, 154, 82, 0.35);
+      border-left: 1px dashed rgba(156, 122, 68, 0.35);
+      border-right: 1px dashed rgba(156, 122, 68, 0.35);
+      pointer-events: none;
+    }
+
+    .washi-tape-matcha {
+      background-color: rgba(104, 122, 86, 0.28);
+      transform: translateX(-50%) rotate(1.8deg);
+    }
+
+    .washi-tape-terracotta {
+      background-color: rgba(184, 107, 75, 0.28);
+      transform: translateX(-50%) rotate(-1.2deg);
+    }
+
+    /* 機票存根虛線 */
+    .ticket-perforation {
+      border-top: 1.5px dashed var(--border-sketch);
+      position: relative;
+    }
+
+    /* 手繪勾選框 */
+    .sketch-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px 8px 7px 6px;
+      background-color: var(--bg-washi);
+      border: 1.8px solid #A89886;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .sketch-checkbox.checked {
+      background-color: var(--earth-matcha);
+      border-color: var(--earth-matcha);
+      color: #FFFDF9;
+    }
+
+    .timeline-done {
+      opacity: 0.6;
+      background-color: #F4EFE6;
+    }
+
+    .timeline-done .timeline-title {
+      text-decoration: line-through;
+      text-decoration-color: #9C8C7E;
+    }
+
+    /* 頁面切換動畫 */
+    .view-panel {
+      display: none;
+      animation: pageTurn 0.32s ease forwards;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes pageTurn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 底部手帳書籤導覽列 */
+    .journal-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .journal-nav-btn:hover {
+      color: var(--ink-dark);
+      background-color: rgba(217, 207, 193, 0.35);
+    }
+
+    .journal-nav-btn.active {
+      background-color: var(--ink-dark);
+      color: #FFFDF9;
+      box-shadow: 2px 2px 0px rgba(184, 107, 75, 0.5);
+    }
+
+    /* 提示小紙條 Toast */
+    .paper-toast {
+      transform: translateY(-140%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .paper-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#E6D7C3] selection:text-[#3E332A]">
+
+  <!-- 頂部小紙條通知 -->
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+    <div id="paper-toast" class="paper-toast bg-[#FFFDF9] border-[1.5px] border-[#B86B4B] px-5 py-2 rounded-full shadow-md flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-[#B86B4B]"></span>
+      <span id="toast-text" class="text-xs font-medium text-[#3E332A]">已更新手帳進度</span>
+    </div>
+  </div>
+
+  <!-- 主要手帳版面容器 -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-28">
+
+    <!-- ======================================================================
+         頂部手帳標題區 (HEADER WITH HAND-DRAWN ILLUSTRATIONS)
+         ====================================================================== -->
+    <header class="sketch-card p-6 sm:p-8 mb-7">
+      <div class="washi-tape"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex items-start gap-4">
+          <!-- 手繪富士山與太陽插畫 SVG -->
+          <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-[#F3EDE2] border border-[#D9CFC1] items-center justify-center shrink-0">
+            <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" stroke="#3E332A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <!-- 暖陽 -->
+              <circle cx="46" cy="18" r="6" fill="#E8B968" stroke="#3E332A"/>
+              <!-- 富士山山體 -->
+              <path d="M8 50 L26 22 Q32 19 38 22 L56 50 Z" fill="#FFFDF9"/>
+              <!-- 山頂積雪線 -->
+              <path d="M22 28 L26 29 L30 26 L34 29 L38 27 L41 28" fill="none"/>
+              <!-- 雲朵手繪線 -->
+              <path d="M10 38 Q15 35 20 38" stroke="#786A5E"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-[#F1EBE0] border border-[#D9CFC1] text-xs font-medium text-[#786A5E] mb-2">
+              <span>2026.12.24 (四) — 12.27 (日)</span>
+              <span>·</span>
+              <span>4天3夜東京旅人筆記</span>
+            </div>
+            <h1 class="font-mincho text-2xl sm:text-3xl font-bold tracking-wide text-[#3E332A]">
+              她真的沒來過東京！聖誕 × 寶可夢之旅
+            </h1>
+            <p class="text-xs sm:text-sm text-[#786A5E] mt-1.5">
+              Joyce ＆ Ann專屬行程手冊 · 晴空塔聖誕市集、迪士尼、富士山河口湖、澀谷青之洞窟
+            </p>
+          </div>
+        </div>
+
+        <!-- 複製文字摘要按鈕 -->
+        <div class="flex items-center gap-2.5 self-start md:self-center">
+          <button id="copy-itinerary-btn" type="button" class="px-4 py-2.5 rounded-xl bg-[#F1EBE0] hover:bg-[#E7DEC8] border-[1.5px] border-[#C9BCAB] text-xs font-bold text-[#3E332A] flex items-center gap-2 transition active:scale-95 cursor-pointer">
+            <svg class="w-4 h-4 text-[#B86B4B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            複製行程貼到 LINE
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         分頁 1：航班與住宿存根 (OVERVIEW, BOARDING PASSES & HOTEL)
+         ====================================================================== -->
+    <section id="view-overview" class="view-panel active space-y-6">
+
+      <!-- 旅途基本資訊便利貼列 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="sketch-card p-4">
+          <div class="text-[11px] text-[#786A5E]">星宇航空訂位代號</div>
+          <div class="font-mono text-base sm:text-lg font-bold text-[#B86B4B] mt-0.5">FUBQD3</div>
+        </div>
+        <div class="sketch-card p-4">
+          <div class="text-[11px] text-[#786A5E]">連住三晚住宿</div>
+          <div class="text-sm sm:text-base font-bold text-[#3E332A] mt-0.5 truncate">日本橋阿爾蒙特</div>
+        </div>
+        <div class="sketch-card p-4">
+          <div class="text-[11px] text-[#786A5E]">冬季燈海雙制霸</div>
+          <div class="text-sm sm:text-base font-bold text-[#687A56] mt-0.5">晴空塔 ＋ 青之洞窟</div>
+        </div>
+        <div class="sketch-card p-4">
+          <div class="text-[11px] text-[#786A5E]">行程打卡進度</div>
+          <div id="overall-progress-text" class="text-sm sm:text-base font-bold text-[#3E332A] mt-0.5">0 / 18 站完成</div>
+        </div>
+      </div>
+
+      <!-- 星宇航空機票存根 (去程 / 回程) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 去程 JX802 -->
+        <div class="sketch-card sketch-card-hover p-6">
+          <div class="washi-tape washi-tape-terracotta"></div>
+          <div class="flex items-center justify-between text-xs mb-4">
+            <span class="px-2.5 py-1 rounded-md bg-[#F6EAE3] text-[#B86B4B] font-bold">
+              去程 · 12/24 (四) 平安夜
+            </span>
+            <span class="font-mono font-bold text-[#786A5E]">STARLUX JX802</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 my-3">
+            <div>
+              <div class="font-mincho text-3xl font-bold text-[#3E332A]">TPE</div>
+              <div class="text-xs text-[#786A5E] mt-0.5">桃園機場 T1</div>
+              <div class="font-mono text-lg font-bold text-[#B86B4B] mt-1">10:10</div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center px-2">
+              <span class="text-[11px] text-[#786A5E] mb-1">飛行 3 小時 10 分</span>
+              <div class="w-full flex items-center gap-1.5">
+                <div class="h-px flex-1 border-b border-dashed border-[#B8A99A]"></div>
+                <!-- 手繪小飛機 SVG -->
+                <svg class="w-6 h-6 text-[#B86B4B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                </svg>
+                <div class="h-px flex-1 border-b border-dashed border-[#B8A99A]"></div>
+              </div>
+              <span class="text-[11px] text-[#687A56] font-medium mt-1">直飛東京成田</span>
+            </div>
+
+            <div class="text-right">
+              <div class="font-mincho text-3xl font-bold text-[#3E332A]">NRT</div>
+              <div class="text-xs text-[#786A5E] mt-0.5">成田機場 T2</div>
+              <div class="font-mono text-lg font-bold text-[#687A56] mt-1">14:20</div>
+            </div>
+          </div>
+
+          <div class="ticket-perforation pt-3 mt-3 flex items-center justify-between text-xs text-[#786A5E]">
+            <span>訂位代號：<strong class="font-mono text-[#3E332A]">FUBQD3</strong></span>
+            <span>旅客：Ann ＆ 姊姊（2位）</span>
+          </div>
+        </div>
+
+        <!-- 回程 JX805 -->
+        <div class="sketch-card sketch-card-hover p-6">
+          <div class="washi-tape washi-tape-matcha"></div>
+          <div class="flex items-center justify-between text-xs mb-4">
+            <span class="px-2.5 py-1 rounded-md bg-[#EBF0E6] text-[#687A56] font-bold">
+              回程 · 12/27 (日) 返台
+            </span>
+            <span class="font-mono font-bold text-[#786A5E]">STARLUX JX805</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 my-3">
+            <div>
+              <div class="font-mincho text-3xl font-bold text-[#3E332A]">NRT</div>
+              <div class="text-xs text-[#786A5E] mt-0.5">成田機場 T2</div>
+              <div class="font-mono text-lg font-bold text-[#B86B4B] mt-1">20:10</div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center px-2">
+              <span class="text-[11px] text-[#786A5E] mb-1">飛行 4 小時 10 分</span>
+              <div class="w-full flex items-center gap-1.5">
+                <div class="h-px flex-1 border-b border-dashed border-[#B8A99A]"></div>
+                <svg class="w-6 h-6 text-[#687A56] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                </svg>
+                <div class="h-px flex-1 border-b border-dashed border-[#B8A99A]"></div>
+              </div>
+              <span class="text-[11px] text-[#687A56] font-medium mt-1">滿載戰利品回家</span>
+            </div>
+
+            <div class="text-right">
+              <div class="font-mincho text-3xl font-bold text-[#3E332A]">TPE</div>
+              <div class="text-xs text-[#786A5E] mt-0.5">桃園機場 T1</div>
+              <div class="font-mono text-lg font-bold text-[#687A56] mt-1">23:20</div>
+            </div>
+          </div>
+
+          <div class="ticket-perforation pt-3 mt-3 flex items-center justify-between text-xs text-[#786A5E]">
+            <span>訂位代號：<strong class="font-mono text-[#3E332A]">FUBQD3</strong></span>
+            <span>15:30 從日本橋出發赴機場</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 住宿卡片 & 行前準備勾選清單 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 住宿介紹 (7欄) -->
+        <div class="lg:col-span-7 sketch-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-md bg-[#F1EBE0] border border-[#D9CFC1] text-xs font-bold text-[#3E332A]">
+                下榻飯店 · 12/24 – 12/27 (3晚)
+              </span>
+              <span class="text-xs text-[#786A5E]">小型雙人床 · 1 間</span>
+            </div>
+            <h2 class="font-mincho text-xl sm:text-2xl font-bold text-[#3E332A]">東京日本橋阿爾蒙特飯店</h2>
+            <p class="text-xs text-[#786A5E] mt-0.5">Almont Inn Tokyo Nihonbashi（アルモントイン東京日本橋）</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4 text-xs">
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <div class="font-bold text-[#687A56] mb-1">🚃 成田機場 ＆ 晴空塔一線直達</div>
+                <p class="text-[#594D42] leading-relaxed">
+                  步行 5 分鐘至「人形町站 <strong>Ningyocho (A-14)</strong>」，搭都營淺草線 <strong>Asakusa Line</strong> <strong>免轉車直達</strong>成田機場（60分）、晴空塔押上站 <strong>Oshiage (A-20)</strong>（13分）與淺草 <strong>Asakusa (A-18)</strong>（10分）。
+                </p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <div class="font-bold text-[#B86B4B] mb-1">🚕 集合與寶可夢中心黃金位置</div>
+                <p class="text-[#594D42] leading-relaxed">
+                  步行 10 分鐘即達<strong>日本橋寶可夢中心 DX</strong>（日本橋站 <strong>Nihombashi</strong>）；Day 3 早上搭計程車僅 7 分鐘直達「東京車站 <strong>Tokyo Station</strong> 丸之內北口」集合。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] flex flex-wrap items-center justify-between gap-2 text-xs text-[#786A5E]">
+            <span>鄰近站牌：人形町 Ningyocho (A-14 / H-14)、水天宮前 Suitengumae (Z-10)、茅場町 Kayabacho (H-13 / T-11)</span>
+            <button type="button" onclick="window.switchTab('timeline')" class="text-[#B86B4B] hover:underline font-bold cursor-pointer">
+              翻閱 4 天詳細時間軸 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 行前訂位勾選清單 (5欄) -->
+        <div class="lg:col-span-5 sketch-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-mincho text-lg font-bold text-[#3E332A]">行前訂位 ＆ 購票備忘</h3>
+                <p class="text-[11px] text-[#786A5E]">點擊方框打勾，會自動保存在筆記中</p>
+              </div>
+              <!-- 手繪鉛筆筆記圖示 -->
+              <svg class="w-6 h-6 text-[#B86B4B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </div>
+            <div id="prep-checklist" class="space-y-2.5">
+              <!-- 由 JS 動態生成 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         分頁 2：4天每日時間軸 (4-DAY TIMELINE)
+         ====================================================================== -->
+    <section id="view-timeline" class="view-panel space-y-5">
+      <!-- 日期選擇標籤列 -->
+      <div id="day-tabs" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- 由 JS 動態生成 -->
+      </div>
+
+      <!-- 當日行程總覽便條 -->
+      <div id="day-banner" class="sketch-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- 由 JS 動態生成 -->
+      </div>
+
+      <!-- 時間軸站點卡片列表 -->
+      <div id="timeline-list" class="space-y-4">
+        <!-- 由 JS 動態生成 -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         分頁 3：寶可夢冬季特輯 (TOKYO POKEMON WINTER 2026 EVENTS)
+         ====================================================================== -->
+    <section id="view-pokemon" class="view-panel space-y-6">
+      <div class="sketch-card p-6">
+        <div class="washi-tape"></div>
+        <div class="flex items-center gap-3">
+          <!-- 手繪精靈球插畫 SVG -->
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none" stroke="#3E332A" stroke-width="2.2">
+            <circle cx="24" cy="24" r="19" fill="#FFFDF9"/>
+            <path d="M5 24 A19 19 0 0 1 43 24 Z" fill="#D9725B"/>
+            <line x1="5" y1="24" x2="43" y2="24"/>
+            <circle cx="24" cy="24" r="6" fill="#FFFDF9"/>
+            <circle cx="24" cy="24" r="2.5" fill="#E8B968"/>
+          </svg>
+          <div>
+            <h2 class="font-mincho text-xl sm:text-2xl font-bold text-[#3E332A]">2026 冬季東京寶可夢朝聖筆記</h2>
+            <p class="text-xs sm:text-sm text-[#786A5E] mt-0.5">
+              已依住宿與動線最佳化，日本橋與晴空塔兩大旗艦店皆輕鬆順遊，免拉車遠赴外縣市。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 活動 1 -->
+        <div class="sketch-card sketch-card-hover p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-md bg-[#EBF0E6] text-[#687A56] text-xs font-bold">
+                已排入 Day 1 平安夜
+              </span>
+              <span class="text-xs text-[#786A5E]">2026/11/20 – 2027/1/31</span>
+            </div>
+            <h3 class="font-mincho text-lg font-bold text-[#3E332A]">全國寶可夢中心「一起過節！」</h3>
+            <p class="text-xs text-[#B86B4B] font-medium mt-0.5">いっしょにホリデー！冬季特別企劃</p>
+
+            <div class="mt-4 space-y-2.5 text-xs text-[#4A3F35] leading-relaxed">
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <strong class="text-[#3E332A] block mb-1">🎅 12/24 – 12/25 聖誕老人皮卡丘登場</strong>
+                Day 1 抵達日本橋後步行 10 分鐘逛「寶可夢中心東京店 DX」（日本橋高島屋 S.C. 東館 5F），晚上搭直達車去晴空塔也能順逛 4F 晴空塔店！
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <strong class="text-[#3E332A] block mb-1">🎍 12/26 起換裝「新年袴裝皮卡丘」</strong>
+                Day 3 晚上在東京車站轉乘，或 Day 4 下午在東京車站一番街買伴手禮時，也能順道逛寶可夢商店遇見新年造型皮卡丘。
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] text-[11px] text-[#786A5E]">
+            推薦分店：日本橋東京店 DX、晴空塔店（Solamachi 4F）、東京車站一番街店
+          </div>
+        </div>
+
+        <!-- 活動 2 -->
+        <div class="sketch-card sketch-card-hover p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-md bg-[#F6EAE3] text-[#B86B4B] text-xs font-bold">
+                展期至 12/25 止
+              </span>
+              <span class="text-xs text-[#786A5E]">LUMINE 14 分館</span>
+            </div>
+            <h3 class="font-mincho text-lg font-bold text-[#3E332A]">LUMINE ×《Poko a Pokémon》</h3>
+            <p class="text-xs text-[#B86B4B] font-medium mt-0.5">LUMINE Pokémon Christmas 2026</p>
+
+            <div class="mt-4 space-y-2.5 text-xs text-[#4A3F35] leading-relaxed">
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <strong class="text-[#3E332A] block mb-1">🎄 主題聖誕樹與免費拍貼機</strong>
+                新宿 LUMINE 2（2F SPOT J）設有專屬免費拍貼機與夢幻聯名聖誕樹，有樂町、池袋分館亦有主題裝置。
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <strong class="text-[#3E332A] block mb-1">📱 數位集章兌換限量周邊</strong>
+                下載「ONE LUMINE」App 參加館內集章任務，可兌換全息貼紙、壓克力鑰匙圈等聖誕限定贈品。
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
+                <strong class="text-[#3E332A] block mb-1">📍 東京都內順遊分館</strong>
+                LUMINE 有樂町（鄰近東京車站／銀座）在東京都心，若行程空檔充裕可順路拍照集章。
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] text-[11px] text-[#786A5E]">
+            順遊建議：LUMINE 有樂町距離日本橋／東京車站僅一站距離
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         分頁 4：精選美食地圖 (CURATED FOOD GUIDE)
+         ====================================================================== -->
+    <section id="view-food" class="view-panel space-y-6">
+      <!-- 篩選列 -->
+      <div class="sketch-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-mincho text-xl font-bold text-[#3E332A]">最終拍板美食手札</h2>
+          <p class="text-xs text-[#786A5E] mt-0.5">12/24 晴空塔聖誕市集 · 12/26 澀谷 Shabuzen 涮涮鍋 · 12/27 淺草散步小吃巡禮</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="food-filter-btns">
+          <button type="button" data-food-filter="all" class="food-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#3E332A] text-[#FFFDF9] transition cursor-pointer">
+            全部美食 (5)
+          </button>
+          <button type="button" data-food-filter="day1" class="food-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F1EBE0] border border-[#D9CFC1] text-[#594D42] hover:bg-[#E7DEC8] transition cursor-pointer">
+            12/24 聖誕市集
+          </button>
+          <button type="button" data-food-filter="day3" class="food-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F1EBE0] border border-[#D9CFC1] text-[#594D42] hover:bg-[#E7DEC8] transition cursor-pointer">
+            12/26 澀谷大餐
+          </button>
+          <button type="button" data-food-filter="day4-asakusa" class="food-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F1EBE0] border border-[#D9CFC1] text-[#594D42] hover:bg-[#E7DEC8] transition cursor-pointer">
+            12/27 淺草小吃巡禮
+          </button>
+        </div>
+      </div>
+
+      <!-- 淺草禮儀小貼士 -->
+      <div class="sketch-card !bg-[#F5EFE4] px-5 py-3.5 flex items-center gap-3">
+        <span class="text-base">🍡</span>
+        <p class="text-xs text-[#4A3F35] leading-relaxed">
+          <strong class="text-[#B86B4B]">淺草散步禮儀提醒：</strong>仲見世通與傳法院通禁止「邊走邊吃」，購買炸肉餅、菠蘿麵包或人形燒後，請在店家指定的立食區享用完畢再繼續逛街喔！
+        </p>
+      </div>
+
+      <!-- 美食卡片網格 -->
+      <div id="food-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- 由 JS 動態生成 -->
+      </div>
+    </section>
+
+    <!-- 手帳頁尾簽名 -->
+    <footer class="mt-12 text-center text-xs text-[#8C7D70] tracking-wide">
+      2026 東京冬日聖誕 × 寶可夢姊妹旅人手帳 · Edited by <span class="text-[#3E332A] font-bold">Ann</span>
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       底部手帳書籤導覽列 (BOTTOM JOURNAL BOOKMARK BAR)
+       ======================================================================== -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]" aria-label="手帳分頁書籤">
+    <div id="journal-dock" class="bg-[#FFFDF9]/95 backdrop-blur-sm border-[1.5px] border-[#C9BCAB] rounded-2xl p-1.5 shadow-lg flex items-center gap-1 sm:gap-1.5">
+      <button type="button" class="journal-nav-btn active" data-tab="overview">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+        </svg>
+        <span>航班住宿</span>
+      </button>
+
+      <button type="button" class="journal-nav-btn" data-tab="timeline">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>4天時間軸</span>
+      </button>
+
+      <button type="button" class="journal-nav-btn" data-tab="pokemon">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.8"/>
+        </svg>
+        <span>寶可夢特輯</span>
+      </button>
+
+      <button type="button" class="journal-nav-btn" data-tab="food">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+        </svg>
+        <span>精選美食</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       互動邏輯與資料渲染引擎
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. 行程與美食資料庫
+         ---------------------------------------------------------------------- */
+      const prepTasks = [
+        { id: 'prep-1', text: '預訂 KKday / Klook 河口湖一日遊（選「東京車站丸之內北口」集合）' },
+        {
+          id: 'prep-2',
+          text: '預約 12/26 (六) 晚餐「Shabuzen 澀谷店 (しゃぶ禅 渋谷店)」',
+          linkUrl: 'https://booking.resty.jp/webrsv/vacant/s014438801/24687?isfixshop=true',
+          linkLabel: '前往 Shabuzen 澀谷店官方訂位頁面 ↗'
+        },
+        { id: 'prep-4', text: '購買 12/25 東京迪士尼樂園門票並下載官方 App 綁定' },
+        { id: 'prep-5', text: '行前線上填寫 Visit Japan Web（入境審查 ＆ 海關申報 QR Code）' }
+      ];
+
+      const itineraryDays = [
+        {
+          dayNum: 1,
+          dateLabel: 'Day 1 · 12/24 (四) 平安夜',
+          shortTitle: '平安夜抵達 × 日本橋寶可夢 × 晴空塔聖誕市集與特別點燈',
+          subtitle: '桃園飛成田 → 日本橋飯店 Check-in → 寶可夢中心 DX → 晴空塔聖誕夜點燈＆繪本聖誕市集',
+          transitSummary: '京成 Access 特急直達人形町 Ningyocho (A-14)；都營淺草線 Asakusa Line 13 分鐘免轉車直達押上 Oshiage (A-20)',
+          items: [
+            {
+              id: 'd1-1',
+              time: '14:20',
+              title: '抵達東京成田國際機場 T2 (Narita Airport Terminal 2)',
+              transit: '星宇航空 JX802（10:10 桃園 T1 起飛）',
+              desc: '下機後辦理入境手續、領取行李並領取網卡 / 開通漫遊，順著鐵道指標前往 B1 搭乘「京成電鐵 Keisei Line」。',
+              tag: '航班抵達'
+            },
+            {
+              id: 'd1-2',
+              time: '15:30 – 16:45',
+              title: '前往「東京日本橋阿爾蒙特飯店」辦理入住',
+              transit: '京成電鐵 Access 特急（直達人形町站 Ningyocho [A-14]，約 60 分鐘）',
+              desc: '在成田機場 B1 找橘色招牌「Keisei Skyliner & Access Express」，搭乘往「羽田機場 / 西馬込」方向班次即可免轉車直達人形町站（Ningyocho），出站步行約 5 分鐘即達飯店。',
+              tag: '交通入住'
+            },
+            {
+              id: 'd1-3',
+              time: '17:00 – 18:15',
+              title: '寶可夢中心東京店 DX 聖誕朝聖',
+              transit: '飯店步行約 10 分鐘（日本橋高島屋 Nihombashi Takashimaya S.C. 東館 5F）',
+              desc: '參加「いっしょにホリデー！」冬季活動，遇見 12/24–25 限定聖誕老人皮卡丘與聖誕周邊（營業至 21:00）。',
+              tag: '寶可夢重點'
+            },
+            {
+              id: 'd1-4',
+              time: '18:15 – 18:45',
+              title: '搭乘都營淺草線直達東京晴空塔',
+              transit: '人形町站 Ningyocho (A-14) → 押上站 Oshiage [SKYTREE] (A-20)（粉紅色線 Asakusa Line 直達僅 13 分鐘！）',
+              desc: '認明粉紅色圓圈「A」標誌的都營淺草線（Asakusa Line），從 A-14 搭往「押上 Oshiage / 青砥」方向 6 站直達，出站即抵達東京晴空塔城。',
+              tag: '直達交通'
+            },
+            {
+              id: 'd1-5',
+              time: '18:45 – 21:30',
+              title: '晴空塔 Dream Christmas 2026 聖誕夜 ＆ 繪本聖誕市集',
+              transit: '晴空塔 4F Sky Arena 聖誕市集 ＆ Solamachi 4F 寶可夢中心晴空塔店',
+              desc: '平安夜限定延長點燈至 24:00！欣賞世界最高聖誕樹三種限定燈光秀、在德式木屋市集喝熱紅酒吃聖誕大餐，並順逛 4F 寶可夢中心晴空塔店。',
+              tag: '平安夜壓軸'
+            },
+            {
+              id: 'd1-6',
+              time: '21:30 – 22:00',
+              title: '返回日本橋飯店休息',
+              transit: '押上站 Oshiage (A-20) 搭都營淺草線 Asakusa Line 直達人形町站 Ningyocho (A-14)（約 13 分鐘）',
+              desc: '在押上站搭乘往「西馬込 Nishi-magome / 羽田機場」方向列車，免轉車輕鬆回到飯店休息，養精蓄銳迎接隔天迪士尼！',
+              tag: '返回飯店'
+            }
+          ]
+        },
+        {
+          dayNum: 2,
+          dateLabel: 'Day 2 · 12/25 (五) 聖誕節',
+          shortTitle: '聖誕節全日：東京迪士尼樂園',
+          subtitle: '夢幻聖誕大遊行、夜間城堡投影與專屬聖誕裝飾，整日沉浸童話世界',
+          transitSummary: '人形町 Ningyocho (H-14) 搭銀灰色日比谷線至八丁堀 Hatchobori (H-12)，轉紅色 JR 京葉線 Keiyo Line 直達舞濱 Maihama',
+          items: [
+            {
+              id: 'd2-1',
+              time: '07:30 – 08:15',
+              title: '從日本橋出發前往舞濱站（迪士尼）',
+              transit: '日比谷線 Hibiya Line（人形町 Ningyocho H-14 → 八丁堀 Hatchobori H-12）轉 JR 京葉線 Keiyo Line（→ 舞濱 Maihama）',
+              desc: '先搭銀灰色「H」標誌的日比谷線 2 站到八丁堀站（Hatchobori），依指標轉乘紅色「JR Keiyo Line」往蘇我／海濱幕張方向，約 15 分鐘即達舞濱站（Maihama），建議 08:15 前抵達安檢排隊。',
+              tag: '晨間出發'
+            },
+            {
+              id: 'd2-2',
+              time: '08:15 – 12:30',
+              title: '東京迪士尼樂園入園＆搶抽快速通關',
+              transit: '入園後立即開啟 Tokyo Disney Resort 官方 App',
+              desc: '立刻抽免費「40週年優先入場卡」並視需求購買「迪士尼尊享卡 DPA」（推薦美女與野獸、杯麵歡樂之旅）。',
+              tag: '聖誕重頭戲'
+            },
+            {
+              id: 'd2-3',
+              time: '12:30 – 18:00',
+              title: '聖誕限定大遊行、主題餐點與拍照打卡',
+              transit: '世界市集巨大聖誕樹 ＆ 灰姑娘城堡前廣場',
+              desc: '12/25 聖誕節當天氛圍最濃厚，必吃聖誕限定吉拿棒與熱飲，逛遍聖誕限定髮箍與周邊商品。',
+              tag: '節慶體驗'
+            },
+            {
+              id: 'd2-4',
+              time: '18:00 – 22:00',
+              title: '夜間電子大遊行、城堡燈光秀與返回飯店',
+              transit: '21:00 閉園後從舞濱 Maihama 搭 JR 京葉線至八丁堀 Hatchobori，轉日比谷線回人形町 Ningyocho (H-14)',
+              desc: '全日盡情享受迪士尼聖誕夜壓軸煙火與城堡燈光秀，閉園後原路線輕鬆返回日本橋飯店好好休息！',
+              tag: '夜間壓軸'
+            }
+          ]
+        },
+        {
+          dayNum: 3,
+          dateLabel: 'Day 3 · 12/26 (六)',
+          shortTitle: '河口湖富士山一日遊 → 澀谷青之洞窟 → Shabuzen 涮涮鍋',
+          subtitle: '白天飽覽冬季雪頂富士山，晚上直奔澀谷夢幻藍海燈飾與指定和牛涮涮鍋大餐',
+          transitSummary: '早上搭計程車 7 分鐘至東京車站 Tokyo Station 集合；傍晚解散後搭橘色銀座線 Ginza Line 前往澀谷 Shibuya (G-01)',
+          items: [
+            {
+              id: 'd3-1',
+              time: '07:30 – 08:00',
+              title: '前往東京車站丸之內北口集合',
+              transit: '飯店門口搭計程車約 7 分鐘（給司機看：東京駅 丸の内北口 / Tokyo Station Marunouchi North Exit）',
+              desc: '車資僅約 1,000 日圓！預訂 KKday / Klook 時務必選擇「東京車站集合」方案，距離日本橋飯店極近，早晨最省力。',
+              tag: '便利集合'
+            },
+            {
+              id: 'd3-2',
+              time: '08:00 – 18:00',
+              title: '河口湖富士山一日遊（含接送巴士）',
+              transit: '新倉山淺間公園 → 忍野八海 → 河口湖大石公園 → 羅森河口湖站前店',
+              desc: '冬季空氣能見度極高，無遮蔽欣賞完整白頭富士山，並拍攝超人氣 Lawson 富士山街景（18:30 左右返抵東京車站 Tokyo Station）。',
+              tag: '富士山絕景'
+            },
+            {
+              id: 'd3-3',
+              time: '19:15 – 20:15',
+              title: '2026 澀谷「青之洞窟 SHIBUYA」藍色燈海',
+              transit: '搭紅色丸之內線 Marunouchi Line（東京 M-17 → 銀座 G-09）轉橘色銀座線 Ginza Line 直達澀谷 Shibuya (G-01)',
+              desc: '出澀谷站（Shibuya）依指標往「代代木公園 Yoyogi Park / 公園通り」方向步行約 10 分鐘。展期倒數第二天，免費欣賞 50 萬顆夢幻藍燈與「THE BLUE TREE」主燈（點燈至 22:00）！',
+              tag: '聖誕燈飾'
+            },
+            {
+              id: 'd3-4',
+              time: '20:30 – 22:30',
+              title: '指定大餐：Shabuzen 澀谷店 (しゃぶ禅 渋谷店)',
+              transit: '緊鄰代代木公園櫸樹大道（Shibuya Creston Hotel B1）；飯後從澀谷站搭銀座線至三越前 Mitsukoshimae (G-12) 散步或搭計程車回飯店',
+              desc: '營業至 23:00 的超人氣黑毛和牛涮涮鍋／壽喜燒名店！看完青之洞窟走過來只要幾分鐘，大口吃肉把晚餐＋宵夜一次滿足。',
+              tag: '指定晚餐'
+            }
+          ]
+        },
+        {
+          dayNum: 4,
+          dateLabel: 'Day 4 · 12/27 (日)',
+          shortTitle: '淺草寺雷門參拜 ＆ 在地小吃巡禮 → 返台',
+          subtitle: '早晨下町雷門參拜，中午直接品嚐淺草仲見世通與周邊人氣小吃，免拉車從容前往機場',
+          transitSummary: '人形町 Ningyocho (A-14) 搭粉紅色淺草線直達淺草 Asakusa (A-18)；下午人形町搭 Access 特急直達機場 (60分)',
+          items: [
+            {
+              id: 'd4-1',
+              time: '09:00 – 11:30',
+              title: '退房寄放行李 → 淺草寺雷門 ＆ 周邊特色老街巡禮',
+              transit: '人形町站 Ningyocho (A-14) 搭粉紅色都營淺草線 Asakusa Line 直達淺草站 Asakusa (A-18)（約 10 分鐘）',
+              desc: '拍完雷門燈籠與參拜淺草寺後，推薦順逛：①雷門正對面「淺草文化觀光中心 8F 免費展望台」俯瞰仲見世通與晴空塔全景；②江戶風情「傳法院通」與木質拱廊「西參道商店街」拍復古街拍；③喜歡日式碗盤器皿或食物模型可順道散步至「合羽橋道具街」（步行約 8 分鐘）。',
+              tag: '經典淺草'
+            },
+            {
+              id: 'd4-2',
+              time: '11:30 – 13:30',
+              title: '午餐＆散步美食：淺草在地人氣小吃巡禮',
+              transit: '淺草傳法院通・西參道・仲見世通步行圈（免再拉車去其他區域）',
+              desc: '直接把午餐留給淺草最道地的招牌美食：高座豚爆汁「淺草炸肉餅」、剛出爐「花月堂巨型菠蘿麵包」、現烤「三鳩堂人形燒」，想坐下休息也可順道吃碗天婦羅蓋飯或抹茶甜點。',
+              tag: '淺草美食'
+            },
+            {
+              id: 'd4-3',
+              time: '13:30 – 15:15',
+              title: '淺草最後採買伴手禮 → 返回日本橋飯店領行李',
+              transit: '淺草站 Asakusa (A-18) 搭粉紅色都營淺草線 Asakusa Line 直達人形町站 Ningyocho (A-14)（僅 10 分鐘）',
+              desc: '買齊伴手禮後搭原線直達車 10 分鐘回到人形町站，回飯店領取寄放行李並稍作整理，準備出發去機場。',
+              tag: '返回飯店'
+            },
+            {
+              id: 'd4-4',
+              time: '15:30 – 16:45',
+              title: '人形町站搭車前往成田國際機場 T2',
+              transit: '人形町站 Ningyocho (A-14) 搭京成電鐵 Access 特急（直達 Narita Airport Terminal 2·3，約 60 分鐘）',
+              desc: '在人形町站 A-14 月台認明往「成田空港 Narita Airport」的 Access 特急列車（免轉車直達），最晚 17:30 前抵達第二航廈辦理星宇航空報到與免稅店最後血拼。',
+              tag: '前往機場'
+            },
+            {
+              id: 'd4-5',
+              time: '20:10 – 23:20',
+              title: '搭乘星宇航空 JX805 返回台北桃園 T1',
+              transit: '成田國際機場 T2 (Narita T2) → 桃園國際機場 T1 (Taoyuan T1)（飛行 4 小時 10 分）',
+              desc: '帶著滿滿聖誕雙燈海回憶與寶可夢戰利品平安返家！',
+              tag: '平安返台'
+            }
+          ]
+        }
+      ];
+
+      const foodList = [
+        {
+          category: 'day1',
+          dayBadge: '12/24 平安夜 · 晴空塔',
+          name: '繪本中的聖誕市集（Sky Arena）',
+          location: '東京晴空塔城 4F Sky Arena 戶外廣場',
+          highlight: '德式香腸、熱紅酒 ＆ 聖誕限定馬克杯',
+          desc: '在世界最高聖誕樹點燈下逛歐風聖誕木屋市集，邊喝暖呼呼的香料熱紅酒與濃湯、邊享受平安夜浪漫氣氛。',
+          tip: '12/24 平安夜營業至 22:00，建議 19:00 前抵達選擇最豐富'
+        },
+        {
+          category: 'day3',
+          dayBadge: '12/26 晚上指定 · 澀谷',
+          name: 'Shabuzen 澀谷店 (しゃぶ禅 渋谷店)',
+          location: '〒150-0047 東京都渋谷区神山町10−8 渋谷クレストンホテル B1',
+          highlight: '黑毛和牛涮涮鍋 ＆ 壽喜燒（營業至 23:00）',
+          desc: '位於代代木公園青之洞窟燈海出口旁！看完藍色燈海走過來只要幾分鐘，大口吃肉把晚餐＋宵夜一次解決。',
+          tip: '營業時間 17:00～23:00；建議提前線上預約 20:30 時段'
+        },
+        {
+          category: 'day4-asakusa',
+          dayBadge: '12/27 上午 · 淺草',
+          name: '淺草炸肉餅（浅草メンチ）',
+          location: '淺草傳法院通（仲見世通旁）',
+          highlight: '高座豚 × 黑毛和牛爆汁炸肉餅',
+          desc: '外皮炸得金黃酥脆、咬開滿滿甘甜洋蔥與鮮美肉汁，單顆約 350 日圓，是淺草排隊必吃鹹食第一名。',
+          tip: '10:00 開門就去買幾乎不用排，請在店旁立食區吃完'
+        },
+        {
+          category: 'day4-asakusa',
+          dayBadge: '12/27 上午 · 淺草',
+          name: '淺草花月堂 本店',
+          location: '淺草西參道商店街入口',
+          highlight: '日銷 2,000 個巨型菠蘿麵包',
+          desc: '外殼香脆帶微甜糖粒、內部極度蓬鬆柔軟，冬季可點剛出爐原味或搭配抹茶／香草冰淇淋夾心。',
+          tip: '出爐時間香氣撲鼻，兩姊妹分食一顆剛剛好'
+        },
+        {
+          category: 'day4-asakusa',
+          dayBadge: '12/27 午餐＆小吃 · 淺草',
+          name: '三鳩堂 人形燒',
+          location: '淺草仲見世通商店街',
+          highlight: '現烤雷門燈籠・五重塔人形燒',
+          desc: '現場機器現烤出爐，外皮帶有濃郁蜂蜜雞蛋香、內餡紅豆綿密不甜膩，現買現吃熱騰騰最美味。',
+          tip: '亦有盒裝可買回台灣當伴手禮'
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. 勾選狀態持久化 (LOCALSTORAGE)
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY = 'ann_tokyo_2026_journal_v1';
+      let checkedState = {};
+      try {
+        checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        checkedState = {};
+      }
+
+      function saveCheckedState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+        } catch (e) {
+          // 忽略儲存限制
+        }
+        updateProgressCounter();
+      }
+
+      function updateProgressCounter() {
+        const allSpotIds = itineraryDays.flatMap((d) => d.items.map((i) => i.id));
+        const doneCount = allSpotIds.filter((id) => checkedState[id]).length;
+        const el = document.getElementById('overall-progress-text');
+        if (el) {
+          el.textContent = `${doneCount} / ${allSpotIds.length} 站完成`;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3. 小紙條提示通知
+         ---------------------------------------------------------------------- */
+      const toastEl = document.getElementById('paper-toast');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      /* ----------------------------------------------------------------------
+         4. 渲染行前訂位勾選清單
+         ---------------------------------------------------------------------- */
+      function renderPrepChecklist() {
+        const container = document.getElementById('prep-checklist');
+        container.innerHTML = '';
+
+        prepTasks.forEach((task) => {
+          const isChecked = !!checkedState[task.id];
+          const row = document.createElement('div');
+          row.className = `flex items-start gap-3 p-3 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC] cursor-pointer transition hover:bg-[#F1EBE0] ${isChecked ? 'opacity-65' : ''}`;
+          const linkHtml = task.linkUrl
+            ? `<div class="mt-1.5">
+                 <a href="${task.linkUrl}" target="_blank" rel="noopener noreferrer" class="prep-booking-link inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F6EAE3] hover:bg-[#EDD8CC] border border-[#DFC3B4] text-[11px] font-bold text-[#B86B4B] transition">
+                   ${task.linkLabel}
+                 </a>
+               </div>`
+            : '';
+
+          row.innerHTML = `
+            <div class="sketch-checkbox mt-0.5 ${isChecked ? 'checked' : ''}">
+              ${isChecked ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </div>
+            <div class="flex-1 min-w-0">
+              <span class="text-xs sm:text-[13px] leading-relaxed block ${isChecked ? 'line-through text-[#8C7D70]' : 'text-[#3E332A]'}">${task.text}</span>
+              ${linkHtml}
+            </div>
+          `;
+
+          const linkEl = row.querySelector('.prep-booking-link');
+          if (linkEl) {
+            linkEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+            });
+          }
+
+          row.addEventListener('click', () => {
+            checkedState[task.id] = !checkedState[task.id];
+            saveCheckedState();
+            renderPrepChecklist();
+            showToast(checkedState[task.id] ? '已完成行前準備 ✓' : '已取消勾選');
+          });
+          container.appendChild(row);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. 渲染 4 天每日時間軸
+         ---------------------------------------------------------------------- */
+      let activeDayIndex = 0;
+
+      function renderTimeline() {
+        const dayTabsEl = document.getElementById('day-tabs');
+        const bannerEl = document.getElementById('day-banner');
+        const listEl = document.getElementById('timeline-list');
+
+        dayTabsEl.innerHTML = '';
+        itineraryDays.forEach((day, idx) => {
+          const isActive = idx === activeDayIndex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shrink-0 border-[1.5px] cursor-pointer ${
+            isActive
+              ? 'bg-[#3E332A] border-[#3E332A] text-[#FFFDF9] shadow-sm'
+              : 'bg-[#FFFDF9] border-[#D9CFC1] text-[#786A5E] hover:text-[#3E332A] hover:bg-[#F1EBE0]'
+          }`;
+          btn.textContent = day.dateLabel;
+          btn.addEventListener('click', () => {
+            activeDayIndex = idx;
+            renderTimeline();
+          });
+          dayTabsEl.appendChild(btn);
+        });
+
+        const currentDay = itineraryDays[activeDayIndex];
+
+        bannerEl.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-[#B86B4B] tracking-wide">${currentDay.dateLabel}</div>
+            <h2 class="font-mincho text-xl sm:text-2xl font-bold text-[#3E332A] mt-1">${currentDay.shortTitle}</h2>
+            <p class="text-xs sm:text-sm text-[#786A5E] mt-1">${currentDay.subtitle}</p>
+          </div>
+          <div class="sm:max-w-xs rounded-xl bg-[#F8F5EE] border border-[#E2D9CC] p-3.5 text-xs text-[#4A3F35] leading-relaxed">
+            <strong class="text-[#687A56] block mb-0.5">🚃 當日交通動線筆記</strong>
+            ${currentDay.transitSummary}
+          </div>
+        `;
+
+        listEl.innerHTML = '';
+        currentDay.items.forEach((item) => {
+          const isDone = !!checkedState[item.id];
+          const card = document.createElement('div');
+          card.className = `sketch-card sketch-card-hover p-5 sm:p-6 flex items-start gap-4 transition ${isDone ? 'timeline-done' : ''}`;
+
+          card.innerHTML = `
+            <button type="button" class="sketch-checkbox mt-1 ${isDone ? 'checked' : ''}" aria-label="標記完成">
+              ${isDone ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono text-sm sm:text-base font-bold text-[#B86B4B]">${item.time}</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-[#F1EBE0] border border-[#D9CFC1] text-[11px] font-bold text-[#594D42]">${item.tag}</span>
+              </div>
+              <h3 class="timeline-title font-mincho text-base sm:text-lg font-bold mt-1 text-[#3E332A]">${item.title}</h3>
+              <div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-lg bg-[#EBF0E6] border border-[#CBD5C0] text-xs text-[#4C5C3D] font-medium">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="16" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg>
+                <span>${item.transit}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[#594D42] mt-2.5 leading-relaxed">${item.desc}</p>
+            </div>
+          `;
+
+          const cb = card.querySelector('.sketch-checkbox');
+          cb.addEventListener('click', () => {
+            checkedState[item.id] = !checkedState[item.id];
+            saveCheckedState();
+            renderTimeline();
+            showToast(checkedState[item.id] ? `已打卡：${item.title}` : '已取消打卡');
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. 渲染精選美食地圖
+         ---------------------------------------------------------------------- */
+      let activeFoodFilter = 'all';
+
+      function renderFoodGuide() {
+        const grid = document.getElementById('food-grid');
+        grid.innerHTML = '';
+
+        const filtered = activeFoodFilter === 'all'
+          ? foodList
+          : foodList.filter((f) => f.category === activeFoodFilter);
+
+        filtered.forEach((food) => {
+          const card = document.createElement('div');
+          card.className = 'sketch-card sketch-card-hover p-5 flex flex-col justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-[#F6EAE3] text-[#B86B4B] text-[11px] font-bold">
+                  ${food.dayBadge}
+                </span>
+              </div>
+              <h3 class="font-mincho text-lg font-bold text-[#3E332A]">${food.name}</h3>
+              <div class="text-xs text-[#687A56] font-bold mt-0.5">招牌必點：${food.highlight}</div>
+              <div class="text-[11px] text-[#786A5E] mt-1">📍 ${food.location}</div>
+              <p class="text-xs text-[#594D42] mt-3 leading-relaxed">${food.desc}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] text-[11px] text-[#687A56] font-medium flex items-start gap-1.5">
+              <span>✎</span>
+              <span>${food.tip}</span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('.food-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.food-filter-btn').forEach((b) => {
+            b.className = 'food-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F1EBE0] border border-[#D9CFC1] text-[#594D42] hover:bg-[#E7DEC8] transition cursor-pointer';
+          });
+          btn.className = 'food-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#3E332A] text-[#FFFDF9] transition cursor-pointer';
+          activeFoodFilter = btn.dataset.foodFilter;
+          renderFoodGuide();
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         7. 底部手帳書籤分頁切換
+         ---------------------------------------------------------------------- */
+      const dockButtons = document.querySelectorAll('.journal-nav-btn');
+
+      window.switchTab = function (tabName) {
+        document.querySelectorAll('.view-panel').forEach((panel) => {
+          panel.classList.remove('active');
+        });
+        const targetPanel = document.getElementById(`view-${tabName}`);
+        if (targetPanel) targetPanel.classList.add('active');
+
+        dockButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      dockButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          window.switchTab(btn.dataset.tab);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         8. 複製完整行程摘要到剪貼簿
+         ---------------------------------------------------------------------- */
+      document.getElementById('copy-itinerary-btn').addEventListener('click', () => {
+        const summaryLines = [
+          '【2026 東京聖誕 × 寶可夢 4天3夜姊妹之旅（最終拍板版）】',
+          '去程：12/24 (四) 星宇 JX802 10:10 桃園T1 → 14:20 成田T2 (代號 FUBQD3)',
+          '回程：12/27 (日) 星宇 JX805 20:10 成田T2 → 23:20 桃園T1',
+          '住宿：東京日本橋阿爾蒙特飯店 (連住3晚)',
+          '',
+          'Day 1 (12/24 平安夜)：成田搭Access特急至人形町Check-in → 日本橋寶可夢中心DX(聖誕老人皮卡丘) → 淺草線直達13分衝「東京晴空塔聖誕點燈＋4F繪本聖誕市集＋晴空塔寶可夢中心」',
+          'Day 2 (12/25 聖誕節)：東京迪士尼樂園聖誕節全日遊（建議抽優先入場卡/DPA）',
+          'Day 3 (12/26 週六)：東京車站丸之內北口集合 → 河口湖富士山一日遊 → 19:15 澀谷「青之洞窟」藍海燈飾 → 20:30 晚餐「Shabuzen 澀谷店 (しゃぶ禅 渋谷店)」和牛涮涮鍋',
+          'Day 4 (12/27 週日)：淺草寺雷門參拜＆仲見世通、傳法院通小吃巡禮 → 15:30人形町搭Access特急赴成田機場'
+        ].join('\n');
+
+        const textarea = document.createElement('textarea');
+        textarea.value = summaryLines;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製完整行程摘要，可直接貼到 LINE！');
+        } catch (err) {
+          showToast('複製完成');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      /* ----------------------------------------------------------------------
+         9. 初始化頁面
+         ---------------------------------------------------------------------- */
+      window.onload = function () {
+        renderPrepChecklist();
+        renderTimeline();
+        renderFoodGuide();
+        updateProgressCounter();
+      };
+    })();
+  </script>
+</body>
+</html>
