@@ -426,8 +426,11 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="font-mincho text-lg font-bold text-[#3E332A]">行前訂位 ＆ 購票備忘</h3>
-                <p class="text-[11px] text-[#786A5E]">點擊方框打勾，會自動保存在筆記中</p>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-mincho text-lg font-bold text-[#3E332A]">行前訂位 ＆ 購票備忘</h3>
+                  <span id="prep-progress-badge" class="px-2 py-0.5 rounded-full bg-[#EBF0E6] text-[#687A56] text-[11px] font-bold">0 / 4</span>
+                </div>
+                <p class="text-[11px] text-[#786A5E]">點擊方框打勾，會自動保存在此瀏覽器中</p>
               </div>
               <!-- 手繪鉛筆筆記圖示 -->
               <svg class="w-6 h-6 text-[#B86B4B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -437,6 +440,13 @@
             <div id="prep-checklist" class="space-y-2.5">
               <!-- 由 JS 動態生成 -->
             </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] flex items-center justify-between text-[11px] text-[#786A5E]">
+            <span>已啟用本機自動記憶</span>
+            <button type="button" id="reset-checks-btn" class="text-[#8C7D70] hover:text-[#B86B4B] underline cursor-pointer">
+              重置全部勾選
+            </button>
           </div>
         </div>
       </div>
@@ -892,21 +902,32 @@
       ];
 
       /* ----------------------------------------------------------------------
-         2. 勾選狀態持久化 (LOCALSTORAGE)
+         2. 勾選狀態持久化 (LOCALSTORAGE 增強版：自動儲存＋跨分頁同步)
          ---------------------------------------------------------------------- */
       const STORAGE_KEY = 'ann_tokyo_2026_journal_v1';
       let checkedState = {};
-      try {
-        checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      } catch (e) {
-        checkedState = {};
+
+      function loadCheckedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              checkedState = parsed;
+            }
+          }
+        } catch (e) {
+          checkedState = {};
+        }
       }
+
+      loadCheckedState();
 
       function saveCheckedState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
         } catch (e) {
-          // 忽略儲存限制
+          showToast('瀏覽器無痕模式可能無法長期保存記憶');
         }
         updateProgressCounter();
       }
@@ -917,6 +938,12 @@
         const el = document.getElementById('overall-progress-text');
         if (el) {
           el.textContent = `${doneCount} / ${allSpotIds.length} 站完成`;
+        }
+
+        const prepDoneCount = prepTasks.filter((t) => checkedState[t.id]).length;
+        const prepBadge = document.getElementById('prep-progress-badge');
+        if (prepBadge) {
+          prepBadge.textContent = `${prepDoneCount} / ${prepTasks.length}`;
         }
       }
 
@@ -982,6 +1009,45 @@
         });
       }
 
+      // 監聽同一瀏覽器其他分頁的勾選變更，即時同步畫面
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          loadCheckedState();
+          renderPrepChecklist();
+          renderTimeline();
+          updateProgressCounter();
+        }
+      });
+
+      // 重置全部勾選按鈕（雙擊確認，避免誤觸）
+      let resetConfirmPending = false;
+      let resetConfirmTimer = null;
+      const resetChecksBtn = document.getElementById('reset-checks-btn');
+      if (resetChecksBtn) {
+        resetChecksBtn.addEventListener('click', () => {
+          if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            resetChecksBtn.textContent = '再按一次確認清空';
+            resetChecksBtn.classList.add('text-[#B86B4B]', 'font-bold');
+            clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = setTimeout(() => {
+              resetConfirmPending = false;
+              resetChecksBtn.textContent = '重置全部勾選';
+              resetChecksBtn.classList.remove('text-[#B86B4B]', 'font-bold');
+            }, 3000);
+          } else {
+            resetConfirmPending = false;
+            checkedState = {};
+            saveCheckedState();
+            renderPrepChecklist();
+            renderTimeline();
+            resetChecksBtn.textContent = '重置全部勾選';
+            resetChecksBtn.classList.remove('text-[#B86B4B]', 'font-bold');
+            showToast('已清空所有勾選紀錄');
+          }
+        });
+      }
+      
       /* ----------------------------------------------------------------------
          5. 渲染 4 天每日時間軸
          ---------------------------------------------------------------------- */
