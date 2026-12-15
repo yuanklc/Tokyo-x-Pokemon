@@ -151,16 +151,30 @@
     /* 底部手帳書籤導覽列 */
     .journal-nav-btn {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 14px;
-      font-size: 0.85rem;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 0.72rem;
       font-weight: 500;
       color: var(--ink-muted);
       transition: all 0.2s ease;
       cursor: pointer;
       white-space: nowrap;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .journal-nav-btn {
+        flex-direction: row;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 14px;
+        font-size: 0.85rem;
+        width: auto;
+      }
     }
 
     .journal-nav-btn:hover {
@@ -206,7 +220,7 @@
   </div>
 
   <!-- 主要手帳版面容器 -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-28">
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-32">
 
     <!-- ======================================================================
          頂部手帳標題區 (HEADER WITH HAND-DRAWN ILLUSTRATIONS)
@@ -387,20 +401,20 @@
               <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
                 <div class="font-bold text-[#687A56] mb-1">🚃 成田機場 ＆ 晴空塔一線直達</div>
                 <p class="text-[#594D42] leading-relaxed">
-                  步行 5 分鐘至「人形町站 <strong>Ningyocho (A-14)</strong>」，搭都營淺草線 <strong>Asakusa Line</strong> <strong>免轉車直達</strong>成田機場（60分）、晴空塔押上站 <strong>Oshiage (A-20)</strong>（13分）與淺草 <strong>Asakusa (A-18)</strong>（10分）。
+                  步行 5 分鐘至「人形町站」，搭都營淺草線<strong>免轉車直達</strong>成田機場（60分）、晴空塔押上站（13分）與淺草（10分）。
                 </p>
               </div>
               <div class="p-3.5 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC]">
-                <div class="font-bold text-[#B86B4B] mb-1">🚕 集合與寶可夢中心黃金位置</div>
+                <strong class="text-[#B86B4B] block mb-1">🚕 集合與寶可夢中心黃金位置</strong>
                 <p class="text-[#594D42] leading-relaxed">
-                  步行 10 分鐘即達<strong>日本橋寶可夢中心 DX</strong>（日本橋站 <strong>Nihombashi</strong>）；Day 3 早上搭計程車僅 7 分鐘直達「東京車站 <strong>Tokyo Station</strong> 丸之內北口」集合。
+                  步行 10 分鐘即達<strong>日本橋寶可夢中心 DX</strong>；Day 3 早上搭計程車僅 7 分鐘直達「東京車站前新丸之內大樓 BEAMS」集合。
                 </p>
               </div>
             </div>
           </div>
 
           <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] flex flex-wrap items-center justify-between gap-2 text-xs text-[#786A5E]">
-            <span>鄰近站牌：人形町 Ningyocho (A-14 / H-14)、水天宮前 Suitengumae (Z-10)、茅場町 Kayabacho (H-13 / T-11)</span>
+            <span>鄰近地鐵：人形町站、水天宮前站、茅場町站</span>
             <button type="button" onclick="window.switchTab('timeline')" class="text-[#B86B4B] hover:underline font-bold cursor-pointer">
               翻閱 4 天詳細時間軸 →
             </button>
@@ -412,8 +426,11 @@
           <div>
             <div class="flex items-center justify-between mb-3">
               <div>
-                <h3 class="font-mincho text-lg font-bold text-[#3E332A]">行前訂位 ＆ 購票備忘</h3>
-                <p class="text-[11px] text-[#786A5E]">點擊方框打勾，會自動保存在筆記中</p>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-mincho text-lg font-bold text-[#3E332A]">行前訂位 ＆ 購票備忘</h3>
+                  <span id="prep-progress-badge" class="px-2 py-0.5 rounded-full bg-[#EBF0E6] text-[#687A56] text-[11px] font-bold">3 / 4</span>
+                </div>
+                <p class="text-[11px] text-[#786A5E]">已預訂項目已自動勾選，進度會保存在此瀏覽器中</p>
               </div>
               <!-- 手繪鉛筆筆記圖示 -->
               <svg class="w-6 h-6 text-[#B86B4B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -423,6 +440,13 @@
             <div id="prep-checklist" class="space-y-2.5">
               <!-- 由 JS 動態生成 -->
             </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-dashed border-[#D9CFC1] flex items-center justify-between text-[11px] text-[#786A5E]">
+            <span>已啟用本機自動記憶</span>
+            <button type="button" id="reset-checks-btn" class="text-[#8C7D70] hover:text-[#B86B4B] underline cursor-pointer">
+              重置全部勾選
+            </button>
           </div>
         </div>
       </div>
@@ -556,7 +580,7 @@
             12/26 澀谷大餐
           </button>
           <button type="button" data-food-filter="day4-asakusa" class="food-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F1EBE0] border border-[#D9CFC1] text-[#594D42] hover:bg-[#E7DEC8] transition cursor-pointer">
-            12/27 淺草小吃巡禮
+            12/27 淺草小吃
           </button>
         </div>
       </div>
@@ -577,15 +601,15 @@
 
     <!-- 手帳頁尾簽名 -->
     <footer class="mt-12 text-center text-xs text-[#8C7D70] tracking-wide">
-      2026 東京冬日聖誕 × 寶可夢姊妹旅人手帳 · Edited by <span class="text-[#3E332A] font-bold">Ann</span>
+      2026 她真的沒來過東京 · 聖誕 × 寶可夢旅人手帳 · Edited by <span class="text-[#3E332A] font-bold">Ann</span>
     </footer>
   </main>
 
   <!-- ========================================================================
        底部手帳書籤導覽列 (BOTTOM JOURNAL BOOKMARK BAR)
        ======================================================================== -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-[95vw]" aria-label="手帳分頁書籤">
-    <div id="journal-dock" class="bg-[#FFFDF9]/95 backdrop-blur-sm border-[1.5px] border-[#C9BCAB] rounded-2xl p-1.5 shadow-lg flex items-center gap-1 sm:gap-1.5">
+  <nav class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94vw] sm:w-auto max-w-[96vw]" style="padding-bottom: env(safe-area-inset-bottom);" aria-label="手帳分頁書籤">
+    <div id="journal-dock" class="bg-[#FFFDF9]/95 backdrop-blur-sm border-[1.5px] border-[#C9BCAB] rounded-2xl p-1 sm:p-1.5 shadow-lg grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5">
       <button type="button" class="journal-nav-btn active" data-tab="overview">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
@@ -624,18 +648,13 @@
       'use strict';
 
       /* ----------------------------------------------------------------------
-         1. 行程與美食資料庫
+         1. 行程與美食資料庫 (依已預訂憑證更新)
          ---------------------------------------------------------------------- */
       const prepTasks = [
-        { id: 'prep-1', text: '預訂 KKday / Klook 河口湖一日遊（選「東京車站丸之內北口」集合）' },
-        {
-          id: 'prep-2',
-          text: '預約 12/26 (六) 晚餐「Shabuzen 澀谷店 (しゃぶ禅 渋谷店)」',
-          linkUrl: 'https://booking.resty.jp/webrsv/vacant/s014438801/24687?isfixshop=true',
-          linkLabel: '前往 Shabuzen 澀谷店官方訂位頁面 ↗'
-        },
-        { id: 'prep-4', text: '購買 12/25 東京迪士尼樂園門票並下載官方 App 綁定' },
-        { id: 'prep-5', text: '行前線上填寫 Visit Japan Web（入境審查 ＆ 海關申報 QR Code）' }
+        { id: 'prep-1', text: '【已預訂】12/26 富士山一日遊（東京車站前新丸之內大樓 BEAMS 集合・含素食午餐）', defaultChecked: true },
+        { id: 'prep-2', text: '【已預訂】12/26 20:30 晚餐「Shabuzen 澀谷店 (しゃぶ禅 渋谷店)」', defaultChecked: true },
+        { id: 'prep-4', text: '【已購買】12/25 東京迪士尼海洋門票（記得下載官方 App 掃碼綁定兩張憑證）', defaultChecked: true },
+        { id: 'prep-5', text: '行前線上填寫 Visit Japan Web（入境審查 ＆ 海關申報 QR Code）', defaultChecked: false }
       ];
 
       const itineraryDays = [
@@ -691,7 +710,7 @@
               time: '21:30 – 22:00',
               title: '返回日本橋飯店休息',
               transit: '押上站 Oshiage (A-20) 搭都營淺草線 Asakusa Line 直達人形町站 Ningyocho (A-14)（約 13 分鐘）',
-              desc: '在押上站搭乘往「西馬込 Nishi-magome / 羽田機場」方向列車，免轉車輕鬆回到飯店休息，養精蓄銳迎接隔天迪士尼！',
+              desc: '在押上站搭乘往「西馬込 Nishi-magome / 羽田機場」方向列車，免轉車輕鬆回到飯店休息，養精蓄銳迎接隔天迪士尼海洋！',
               tag: '返回飯店'
             }
           ]
@@ -699,40 +718,40 @@
         {
           dayNum: 2,
           dateLabel: 'Day 2 · 12/25 (五) 聖誕節',
-          shortTitle: '聖誕節全日：東京迪士尼樂園',
-          subtitle: '夢幻聖誕大遊行、夜間城堡投影與專屬聖誕裝飾，整日沉浸童話世界',
-          transitSummary: '人形町 Ningyocho (H-14) 搭銀灰色日比谷線至八丁堀 Hatchobori (H-12)，轉紅色 JR 京葉線 Keiyo Line 直達舞濱 Maihama',
+          shortTitle: '聖誕節全日：東京迪士尼海洋 (Tokyo DisneySea)',
+          subtitle: '夢幻泉鄉 Fantasy Springs、地中海港灣聖誕水上秀與浪漫夜景，整日沉浸海洋童話',
+          transitSummary: '人形町 Ningyocho (H-14) 搭銀灰色日比谷線至八丁堀 Hatchobori (H-12) ➔ 轉紅色 JR 京葉線至舞濱 Maihama ➔ 轉迪士尼單軌電車至 Tokyo DisneySea Station',
           items: [
             {
               id: 'd2-1',
-              time: '07:30 – 08:15',
-              title: '從日本橋出發前往舞濱站（迪士尼）',
-              transit: '日比谷線 Hibiya Line（人形町 Ningyocho H-14 → 八丁堀 Hatchobori H-12）轉 JR 京葉線 Keiyo Line（→ 舞濱 Maihama）',
-              desc: '先搭銀灰色「H」標誌的日比谷線 2 站到八丁堀站（Hatchobori），依指標轉乘紅色「JR Keiyo Line」往蘇我／海濱幕張方向，約 15 分鐘即達舞濱站（Maihama），建議 08:15 前抵達安檢排隊。',
+              time: '07:20 – 08:05',
+              title: '從日本橋出發前往「東京迪士尼海洋站」',
+              transit: '日比谷線（人形町 H-14 → 八丁堀 H-12）轉 JR 京葉線（→ 舞濱 Maihama）再轉迪士尼單軌電車（→ Tokyo DisneySea Station）',
+              desc: '先搭銀灰色日比谷線 2 站到八丁堀站（Hatchobori），依指標轉乘紅色「JR Keiyo Line」往蘇我／海濱幕張方向，4 站到舞濱站（Maihama）後出南口往左搭迪士尼單軌電車（第 3 站即達海洋園區門口），建議 08:15 前抵達安檢排隊。',
               tag: '晨間出發'
             },
             {
               id: 'd2-2',
               time: '08:15 – 12:30',
-              title: '東京迪士尼樂園入園＆搶抽快速通關',
-              transit: '入園後立即開啟 Tokyo Disney Resort 官方 App',
-              desc: '立刻抽免費「40週年優先入場卡」並視需求購買「迪士尼尊享卡 DPA」（推薦美女與野獸、杯麵歡樂之旅）。',
+              title: '東京迪士尼海洋入園＆搶抽快速通關',
+              transit: '刷已綁定門票入園後立即開啟 Tokyo Disney Resort 官方 App',
+              desc: '入園第一時間開啟 App 抽免費「40週年優先入場卡」（推薦印第安納瓊斯、海底兩萬里）並視需求購買「迪士尼尊享卡 DPA」（推薦夢幻泉鄉設施、翱翔：夢幻奇航、玩具總動員瘋狂遊戲屋）。',
               tag: '聖誕重頭戲'
             },
             {
               id: 'd2-3',
               time: '12:30 – 18:00',
-              title: '聖誕限定大遊行、主題餐點與拍照打卡',
-              transit: '世界市集巨大聖誕樹 ＆ 灰姑娘城堡前廣場',
-              desc: '12/25 聖誕節當天氛圍最濃厚，必吃聖誕限定吉拿棒與熱飲，逛遍聖誕限定髮箍與周邊商品。',
+              title: '聖誕限定水上迎賓秀、達菲熊周邊與主題美食',
+              transit: '地中海港灣 ＆ 美國海濱巨大聖誕樹（S.S. 哥倫比亞號前）',
+              desc: '12/25 聖誕節當天氛圍最浪漫！必拍美國海濱高達 15 公尺的華麗聖誕樹，逛遍迪士尼海洋限定的達菲與好友（Duffy & Friends）聖誕周邊。',
               tag: '節慶體驗'
             },
             {
               id: 'd2-4',
               time: '18:00 – 22:00',
-              title: '夜間電子大遊行、城堡燈光秀與返回飯店',
-              transit: '21:00 閉園後從舞濱 Maihama 搭 JR 京葉線至八丁堀 Hatchobori，轉日比谷線回人形町 Ningyocho (H-14)',
-              desc: '全日盡情享受迪士尼聖誕夜壓軸煙火與城堡燈光秀，閉園後原路線輕鬆返回日本橋飯店好好休息！',
+              title: '夜間水上大秀「堅信！～夢想之海～」與返回飯店',
+              transit: '閉園後從 Tokyo DisneySea Station 搭單軌回舞濱 Maihama ➔ 轉 JR 京葉線至八丁堀 ➔ 轉日比谷線回人形町 (H-14)',
+              desc: '欣賞地中海港灣震撼的夜間水上燈光秀與煙火，閉園後原路線輕鬆返回日本橋飯店好好休息！',
               tag: '夜間壓軸'
             }
           ]
@@ -740,24 +759,24 @@
         {
           dayNum: 3,
           dateLabel: 'Day 3 · 12/26 (六)',
-          shortTitle: '河口湖富士山一日遊 → 澀谷青之洞窟 → Shabuzen 涮涮鍋',
-          subtitle: '白天飽覽冬季雪頂富士山，晚上直奔澀谷夢幻藍海燈飾與指定和牛涮涮鍋大餐',
-          transitSummary: '早上搭計程車 7 分鐘至東京車站 Tokyo Station 集合；傍晚解散後搭橘色銀座線 Ginza Line 前往澀谷 Shibuya (G-01)',
+          shortTitle: '富士山河口湖一日遊 → 澀谷青之洞窟 → 20:30 Shabuzen 涮涮鍋',
+          subtitle: '白天飽覽新倉山淺間公園・忍野八海・大石公園・西湖合掌村（含素食午餐），晚上直奔澀谷藍海與和牛大餐',
+          transitSummary: '早上搭計程車 7 分鐘至「東京車站前新丸之內大樓 BEAMS」集合；傍晚解散後搭地鐵前往澀谷 Shibuya (G-01)',
           items: [
             {
               id: 'd3-1',
               time: '07:30 – 08:00',
-              title: '前往東京車站丸之內北口集合',
-              transit: '飯店門口搭計程車約 7 分鐘（給司機看：東京駅 丸の内北口 / Tokyo Station Marunouchi North Exit）',
-              desc: '車資僅約 1,000 日圓！預訂 KKday / Klook 時務必選擇「東京車站集合」方案，距離日本橋飯店極近，早晨最省力。',
+              title: '前往「東京車站前新丸之內大樓 BEAMS」集合',
+              transit: '飯店門口搭計程車約 7 分鐘（給司機看：新丸の内ビルディング BEAMS / Shin-Marunouchi Building）',
+              desc: '車資僅約 1,000 日圓！距離日本橋飯店極近，早晨睡飽輕鬆出發報到（請依憑證時間提早 10–15 分鐘抵達）。',
               tag: '便利集合'
             },
             {
               id: 'd3-2',
-              time: '08:00 – 18:00',
-              title: '河口湖富士山一日遊（含接送巴士）',
-              transit: '新倉山淺間公園 → 忍野八海 → 河口湖大石公園 → 羅森河口湖站前店',
-              desc: '冬季空氣能見度極高，無遮蔽欣賞完整白頭富士山，並拍攝超人氣 Lawson 富士山街景（18:30 左右返抵東京車站 Tokyo Station）。',
+              time: '08:00 – 18:15',
+              title: '富士山河口湖一日遊（含素食套餐午餐）',
+              transit: '新倉山淺間公園 → 忍野八海 → 河口湖大石公園 → 西湖療癒之里根場（合掌村）',
+              desc: '冬季空氣能見度極高，無遮蔽欣賞完整雪頂富士山與西湖傳統合掌造聚落，行程已含素食套餐午餐（預計 18:00–18:30 返抵東京車站）。',
               tag: '富士山絕景'
             },
             {
@@ -771,10 +790,10 @@
             {
               id: 'd3-4',
               time: '20:30 – 22:30',
-              title: '指定大餐：Shabuzen 澀谷店 (しゃぶ禅 渋谷店)',
+              title: '已訂位晚餐：Shabuzen 澀谷店 (しゃぶ禅 渋谷店)',
               transit: '緊鄰代代木公園櫸樹大道（Shibuya Creston Hotel B1）；飯後從澀谷站搭銀座線至三越前 Mitsukoshimae (G-12) 散步或搭計程車回飯店',
-              desc: '營業至 23:00 的超人氣黑毛和牛涮涮鍋／壽喜燒名店！看完青之洞窟走過來只要幾分鐘，大口吃肉把晚餐＋宵夜一次滿足。',
-              tag: '指定晚餐'
+              desc: '已預約 20:30 時段（營業至 23:00）！看完青之洞窟走過來只要 2–3 分鐘，大口享用黑毛和牛涮涮鍋／壽喜燒把晚餐＋宵夜一次滿足。',
+              tag: '已訂位晚餐'
             }
           ]
         },
@@ -841,12 +860,12 @@
         },
         {
           category: 'day3',
-          dayBadge: '12/26 晚上指定 · 澀谷',
+          dayBadge: '12/26 20:30 已訂位 · 澀谷',
           name: 'Shabuzen 澀谷店 (しゃぶ禅 渋谷店)',
           location: '〒150-0047 東京都渋谷区神山町10−8 渋谷クレストンホテル B1',
           highlight: '黑毛和牛涮涮鍋 ＆ 壽喜燒（營業至 23:00）',
-          desc: '位於代代木公園青之洞窟燈海出口旁！看完藍色燈海走過來只要幾分鐘，大口吃肉把晚餐＋宵夜一次解決。',
-          tip: '營業時間 17:00～23:00；建議提前線上預約 20:30 時段'
+          desc: '位於代代木公園青之洞窟燈海出口旁！看完藍色燈海走過來只要 2–3 分鐘，大口吃肉把晚餐＋宵夜一次解決。',
+          tip: '已預約 20:30 時段（營業至 23:00）'
         },
         {
           category: 'day4-asakusa',
@@ -864,7 +883,7 @@
           location: '淺草西參道商店街入口',
           highlight: '日銷 2,000 個巨型菠蘿麵包',
           desc: '外殼香脆帶微甜糖粒、內部極度蓬鬆柔軟，冬季可點剛出爐原味或搭配抹茶／香草冰淇淋夾心。',
-          tip: '出爐時間香氣撲鼻，兩姊妹分食一顆剛剛好'
+          tip: '出爐時間香氣撲鼻，兩人分食一顆剛剛好'
         },
         {
           category: 'day4-asakusa',
@@ -878,21 +897,38 @@
       ];
 
       /* ----------------------------------------------------------------------
-         2. 勾選狀態持久化 (LOCALSTORAGE)
+         2. 勾選狀態持久化 (LOCALSTORAGE 增強版：自動儲存＋跨分頁同步)
          ---------------------------------------------------------------------- */
-      const STORAGE_KEY = 'ann_tokyo_2026_journal_v1';
+      const STORAGE_KEY = 'ann_tokyo_2026_journal_v2';
       let checkedState = {};
-      try {
-        checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      } catch (e) {
+
+      function loadCheckedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              checkedState = parsed;
+              return;
+            }
+          }
+        } catch (e) {
+          // 忽略讀取錯誤
+        }
+        // 初次開啟預設勾選已預訂完成的項目
         checkedState = {};
+        prepTasks.forEach((t) => {
+          if (t.defaultChecked) checkedState[t.id] = true;
+        });
       }
+
+      loadCheckedState();
 
       function saveCheckedState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
         } catch (e) {
-          // 忽略儲存限制
+          showToast('瀏覽器無痕模式可能無法長期保存記憶');
         }
         updateProgressCounter();
       }
@@ -903,6 +939,12 @@
         const el = document.getElementById('overall-progress-text');
         if (el) {
           el.textContent = `${doneCount} / ${allSpotIds.length} 站完成`;
+        }
+
+        const prepDoneCount = prepTasks.filter((t) => checkedState[t.id]).length;
+        const prepBadge = document.getElementById('prep-progress-badge');
+        if (prepBadge) {
+          prepBadge.textContent = `${prepDoneCount} / ${prepTasks.length}`;
         }
       }
 
@@ -923,23 +965,17 @@
       }
 
       /* ----------------------------------------------------------------------
-         4. 渲染行前訂位勾選清單
+         4. 渲染行前訂位勾選清單 (含跨分頁同步與重置功能)
          ---------------------------------------------------------------------- */
       function renderPrepChecklist() {
         const container = document.getElementById('prep-checklist');
+        if (!container) return;
         container.innerHTML = '';
 
         prepTasks.forEach((task) => {
           const isChecked = !!checkedState[task.id];
           const row = document.createElement('div');
           row.className = `flex items-start gap-3 p-3 rounded-xl bg-[#F8F5EE] border border-[#E2D9CC] cursor-pointer transition hover:bg-[#F1EBE0] ${isChecked ? 'opacity-65' : ''}`;
-          const linkHtml = task.linkUrl
-            ? `<div class="mt-1.5">
-                 <a href="${task.linkUrl}" target="_blank" rel="noopener noreferrer" class="prep-booking-link inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F6EAE3] hover:bg-[#EDD8CC] border border-[#DFC3B4] text-[11px] font-bold text-[#B86B4B] transition">
-                   ${task.linkLabel}
-                 </a>
-               </div>`
-            : '';
 
           row.innerHTML = `
             <div class="sketch-checkbox mt-0.5 ${isChecked ? 'checked' : ''}">
@@ -947,24 +983,55 @@
             </div>
             <div class="flex-1 min-w-0">
               <span class="text-xs sm:text-[13px] leading-relaxed block ${isChecked ? 'line-through text-[#8C7D70]' : 'text-[#3E332A]'}">${task.text}</span>
-              ${linkHtml}
             </div>
           `;
-
-          const linkEl = row.querySelector('.prep-booking-link');
-          if (linkEl) {
-            linkEl.addEventListener('click', (e) => {
-              e.stopPropagation();
-            });
-          }
 
           row.addEventListener('click', () => {
             checkedState[task.id] = !checkedState[task.id];
             saveCheckedState();
             renderPrepChecklist();
-            showToast(checkedState[task.id] ? '已完成行前準備 ✓' : '已取消勾選');
+            showToast(checkedState[task.id] ? '已記憶勾選進度 ✓' : '已取消勾選');
           });
           container.appendChild(row);
+        });
+      }
+
+      // 監聽同一瀏覽器其他分頁的勾選變更，即時同步畫面
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          loadCheckedState();
+          renderPrepChecklist();
+          renderTimeline();
+          updateProgressCounter();
+        }
+      });
+
+      // 重置全部勾選按鈕（雙擊確認，避免誤觸）
+      let resetConfirmPending = false;
+      let resetConfirmTimer = null;
+      const resetChecksBtn = document.getElementById('reset-checks-btn');
+      if (resetChecksBtn) {
+        resetChecksBtn.addEventListener('click', () => {
+          if (!resetConfirmPending) {
+            resetConfirmPending = true;
+            resetChecksBtn.textContent = '再按一次確認清空';
+            resetChecksBtn.classList.add('text-[#B86B4B]', 'font-bold');
+            clearTimeout(resetConfirmTimer);
+            resetConfirmTimer = setTimeout(() => {
+              resetConfirmPending = false;
+              resetChecksBtn.textContent = '重置全部勾選';
+              resetChecksBtn.classList.remove('text-[#B86B4B]', 'font-bold');
+            }, 3000);
+          } else {
+            resetConfirmPending = false;
+            checkedState = {};
+            saveCheckedState();
+            renderPrepChecklist();
+            renderTimeline();
+            resetChecksBtn.textContent = '重置全部勾選';
+            resetChecksBtn.classList.remove('text-[#B86B4B]', 'font-bold');
+            showToast('已清空所有勾選紀錄');
+          }
         });
       }
 
@@ -1120,19 +1187,19 @@
       });
 
       /* ----------------------------------------------------------------------
-         8. 複製完整行程摘要到剪貼簿
+         8. 複製完整行程摘要到剪貼簿 (已同步最新預訂明細)
          ---------------------------------------------------------------------- */
       document.getElementById('copy-itinerary-btn').addEventListener('click', () => {
         const summaryLines = [
-          '【2026 東京聖誕 × 寶可夢 4天3夜姊妹之旅（最終拍板版）】',
+          '【2026 她真的沒來過東京 · 聖誕 × 寶可夢之旅】',
           '去程：12/24 (四) 星宇 JX802 10:10 桃園T1 → 14:20 成田T2 (代號 FUBQD3)',
           '回程：12/27 (日) 星宇 JX805 20:10 成田T2 → 23:20 桃園T1',
           '住宿：東京日本橋阿爾蒙特飯店 (連住3晚)',
           '',
           'Day 1 (12/24 平安夜)：成田搭Access特急至人形町Check-in → 日本橋寶可夢中心DX(聖誕老人皮卡丘) → 淺草線直達13分衝「東京晴空塔聖誕點燈＋4F繪本聖誕市集＋晴空塔寶可夢中心」',
-          'Day 2 (12/25 聖誕節)：東京迪士尼樂園聖誕節全日遊（建議抽優先入場卡/DPA）',
-          'Day 3 (12/26 週六)：東京車站丸之內北口集合 → 河口湖富士山一日遊 → 19:15 澀谷「青之洞窟」藍海燈飾 → 20:30 晚餐「Shabuzen 澀谷店 (しゃぶ禅 渋谷店)」和牛涮涮鍋',
-          'Day 4 (12/27 週日)：淺草寺雷門參拜＆仲見世通、傳法院通小吃巡禮 → 15:30人形町搭Access特急赴成田機場'
+          'Day 2 (12/25 聖誕節)：東京迪士尼海洋 (Tokyo DisneySea) 全日遊（門票已購・記得綁定App抽優先入場卡/DPA）',
+          'Day 3 (12/26 週六)：東京車站前新丸之內大樓 BEAMS 集合 → 富士山河口湖一日遊（新倉山淺間公園・忍野八海・河口湖大石公園・西湖療癒之里根場，含素食午餐）→ 19:15 澀谷「青之洞窟」藍海燈飾 → 20:30 已訂位晚餐「Shabuzen 澀谷店 (しゃぶ禅 渋谷店)」和牛涮涮鍋',
+          'Day 4 (12/27 週日)：淺草寺雷門參拜＆仲見世通、傳法院通、西參道在地小吃巡禮 → 15:30人形町搭Access特急赴成田機場'
         ].join('\n');
 
         const textarea = document.createElement('textarea');
@@ -1143,7 +1210,7 @@
         textarea.select();
         try {
           document.execCommand('copy');
-          showToast('已複製完整行程摘要，可直接貼到 LINE！');
+          showToast('已複製最新確認版行程，可直接貼到 LINE！');
         } catch (err) {
           showToast('複製完成');
         }
